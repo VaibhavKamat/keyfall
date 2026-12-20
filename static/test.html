@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keyfall tests</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { padding: 32px; }
+    li { margin: 4px 0; font-family: Menlo, Consolas, monospace; }
+    .pass { color: var(--green); }
+    .fail { color: var(--red); }
+  </style>
+</head>
+<body>
+  <h1>Keyfall tests</h1>
+  <p id="summary">Running...</p>
+  <ul id="results"></ul>
+  <script type="module">
+    import { runTests } from "./engine.test.js";
+    import { runBoardTests } from "./board.test.js";
+
+    const results = [...runTests(), ...runBoardTests()];
+    const list = document.getElementById("results");
+    for (const r of results) {
+      const li = document.createElement("li");
+      li.className = r.ok ? "pass" : "fail";
+      li.textContent = `${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.ok ? "" : "  -- " + r.error}`;
+      list.appendChild(li);
+    }
+    const failed = results.filter((r) => !r.ok).length;
+    document.getElementById("summary").textContent = `${results.length - failed} passed, ${failed} failed`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyfall</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+
+    <section id="home">
+      <h1>Keyfall</h1>
+      <div class="accent-line"></div>
+      <p>Every letter falls in the lane of the finger that types it.<br>
+         Type the letter in the bottom row. Read upward. Don't stop.</p>
+      <p class="muted">Each correct key is worth 4.64 bits. Each wrong key cancels one correct key.<br>
+         Go as fast as you can while staying above 95% accuracy.</p>
+      <div id="legend" class="chips"></div>
+      <label class="player">Player name
+        <input id="player" maxlength="40" placeholder="player" autocomplete="off">
+      </label>
+      <div class="buttons">
+        <button id="go-practice">[P] Practice</button>
+        <button id="go-scored" class="primary">[S] Scored run - 60 s</button>
+        <button id="go-history">[H] History</button>
+      </div>
+    </section>
+
+    <section id="history" hidden>
+      <h2>History</h2>
+      <div id="history-body"></div>
+      <div class="buttons">
+        <button id="history-home">Home (Esc)</button>
+      </div>
+    </section>
+
+    <section id="setup" hidden>
+      <h2>Practice</h2>
+      <div class="settings">
+        <label>Alphabet
+          <select id="alphabet">
+            <option value="letters">26 letters (A-Z)</option>
+            <option value="home">8 home-row keys</option>
+            <option value="digits">Digits 0-9</option>
+            <option value="lettersDigits">Letters + digits</option>
+          </select>
+        </label>
+        <label>Rows ahead
+          <input id="rows" type="number" min="0" max="10" value="6">
+        </label>
+        <label>Run length (s)
+          <input id="duration" type="number" min="10" max="300" value="60">
+        </label>
+      </div>
+      <div class="buttons">
+        <button id="setup-back">Back (Esc)</button>
+        <button id="start-practice" class="primary">Start practice (Enter)</button>
+      </div>
+    </section>
+
+    <section id="play" hidden>
+      <header class="hud">
+        <div>TIME <b id="time">0.0</b> s</div>
+        <div id="mode" class="mode"></div>
+        <div>BIT RATE <b id="bps">--</b> bps</div>
+        <div>ACCURACY <b id="acc">--</b></div>
+      </header>
+      <div id="board"></div>
+      <footer class="hud">
+        <div class="correct">Correct <b id="sc">0</b></div>
+        <div class="wrong">Wrong <b id="si">0</b></div>
+        <div id="slow-down" class="warning" hidden>Slow down: accuracy below 90%</div>
+        <div id="play-hint" class="muted"></div>
+      </footer>
+    </section>
+
+    <section id="done" hidden>
+      <p id="done-title" class="muted"></p>
+      <div id="final-b" class="big"></div>
+      <p id="final-detail"></p>
+      <p id="final-formula" class="muted"></p>
+      <p class="muted small">Errors by finger</p>
+      <div id="finger-errors" class="chips"></div>
+      <p id="save-status" class="muted small"></p>
+      <div class="buttons">
+        <button id="download">Download keystroke log</button>
+        <button id="again" class="primary">Play again (Enter)</button>
+        <button id="done-home">Home (Esc)</button>
+      </div>
+    </section>
+
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
