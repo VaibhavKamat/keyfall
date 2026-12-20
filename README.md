@@ -6,22 +6,74 @@ A keyboard game that maximizes the information a player sends per second (bit ra
 
 ## Setup and run
 
-Requirements: Python 3.11 or newer and a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+).
+You need **Python 3.11 or newer**, **git** (or download the code as a zip from GitHub) and a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+). Everything else is set up by the launch script.
 
-```
-./run.sh        # macOS / Linux
-run.bat         # Windows
-```
+The launch script (`run.bat` on Windows, `run.sh` on macOS and Linux) does the following:
+1. Finds Python and checks it is 3.11 or newer. It does not install Python itself.
+2. Creates a virtual environment in `.venv` inside the project folder (first run only).
+3. Installs the pinned packages from `requirements.txt` into `.venv` (downloads only on the first run, so the first run needs internet).
+4. Starts the server on `http://localhost:8000` (it creates the database `keyfall.db` on first start).
+5. Opens the game in the default browser as soon as the server answers.
 
-The script does all setup itself:
-Windows: install Python from python.org (the `py` launcher it adds is enough; adding Python to PATH is optional), then run `run.bat`.
+Stop the server with Ctrl+C. Later runs skip the setup and start in a few seconds.
 
-1. Checks the Python version.
-2. Creates a virtual environment in `.venv` (first run only).
-3. Installs the pinned packages from `requirements.txt` into it (downloads only on the first run).
-4. Starts the server on `http://localhost:8000` and opens the game in the default browser.
+### Windows
 
-Use another port with `PORT=9000 ./run.sh`. Stop with Ctrl+C.
+1. Install Python 3.11 or newer from https://www.python.org/downloads/. The default options are fine; the installer adds the `py` launcher, which `run.bat` uses (ticking "Add python.exe to PATH" is optional).
+2. Get the code:
+   ```
+   git clone https://github.com/VaibhavKamat/keyfall.git
+   cd keyfall
+   ```
+3. Start the game: double-click `run.bat` in File Explorer, or run it from a terminal:
+   ```
+   run.bat          (Command Prompt)
+   .\run.bat        (PowerShell)
+   ```
+4. To stop, press Ctrl+C and answer `Y` to "Terminate batch job (Y/N)?".
+
+Another port: `set PORT=9000` then `run.bat` (Command Prompt), or `$env:PORT=9000; .\run.bat` (PowerShell).
+
+### macOS
+
+1. Install Python 3.11 or newer, either from https://www.python.org/downloads/ or with Homebrew: `brew install python`. (The `python3` that comes with Apple's developer tools is usually 3.9, which is too old; the script will say so.)
+2. Get the code and start the game in Terminal:
+   ```
+   git clone https://github.com/VaibhavKamat/keyfall.git
+   cd keyfall
+   ./run.sh
+   ```
+3. To stop, press Ctrl+C.
+
+Another port: `PORT=9000 ./run.sh`.
+
+### Linux
+
+1. Install Python 3.11 or newer with the `venv` module:
+   - Ubuntu / Debian: `sudo apt install python3 python3-venv`
+   - Fedora: `sudo dnf install python3`
+   - Arch: `sudo pacman -S python`
+2. Get the code and start the game:
+   ```
+   git clone https://github.com/VaibhavKamat/keyfall.git
+   cd keyfall
+   ./run.sh
+   ```
+3. To stop, press Ctrl+C.
+
+Another port: `PORT=9000 ./run.sh`.
+
+### Troubleshooting
+
+| Message or problem | Fix |
+|---|---|
+| "Python 3.11 or newer is required" | Install a newer Python (see your system above), then run the script again |
+| "Could not create the virtual environment" (Debian / Ubuntu) | `sudo apt install python3-venv`, then run the script again |
+| Package install fails on the first run | The first run downloads packages from PyPI: check the internet connection or proxy, then run the script again |
+| "address already in use" | Another program uses port 8000: start with another port (see your system above) |
+| `./run.sh: Permission denied` | `chmod +x run.sh`, or start it with `bash run.sh` |
+| The browser does not open | Open `http://localhost:8000` manually (or the port you chose) |
+| `run.bat` is not recognized in PowerShell | Use `.\run.bat` |
 
 ## How to play
 
@@ -124,5 +176,5 @@ open_browser.py      opens the browser once the server answers
 | Tests | Command |
 |---|---|
 | Engine (rules, randomness, scoring) | `node static/engine.test.js` |
-| Engine and board in the browser | start `./run.sh`, open `http://localhost:8000/test.html` |
-| Backend | `.venv/bin/python -m pip install -r requirements-dev.txt`, then `.venv/bin/python -m pytest` |
+| Engine and board in the browser | start the game, open `http://localhost:8000/test.html` |
+| Backend | `.venv/bin/python -m pip install -r requirements-dev.txt`, then `.venv/bin/python -m pytest` (Windows: `.venv\Scripts\python` instead of `.venv/bin/python`) |
