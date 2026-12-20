@@ -6,7 +6,7 @@ A keyboard game that maximizes the information a player sends per second (bit ra
 
 ## Setup and run
 
-Requirements: Python 3.10 or newer and a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+).
+Requirements: Python 3.11 or newer and a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+).
 
 ```
 ./run.sh        # macOS / Linux
@@ -14,6 +14,8 @@ run.bat         # Windows
 ```
 
 The script does all setup itself:
+Windows: install Python from python.org (the `py` launcher it adds is enough; adding Python to PATH is optional), then run `run.bat`.
+
 1. Checks the Python version.
 2. Creates a virtual environment in `.venv` (first run only).
 3. Installs the pinned packages from `requirements.txt` into it (downloads only on the first run).
@@ -113,7 +115,8 @@ static/              browser code
 server.py            FastAPI backend and SQLite storage
 tests/               backend tests
 images/              screenshot for this README
-run.sh, run.bat      setup and start
+run.sh, run.bat      setup and start (macOS / Linux, Windows)
+open_browser.py      opens the browser once the server answers
 ```
 
 ## Tests

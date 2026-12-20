@@ -1,0 +1,3 @@
+# Batch files need Windows line endings; shell scripts need Unix line endings, on every system.
+*.bat text eol=crlf
+*.sh text eol=lf
