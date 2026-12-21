@@ -8,6 +8,8 @@ Two displays, same rules and scoring:
 
 ![Keyfall play screen](images/screenshot.png)
 
+![Keystream play screen](images/keystream.png)
+
 ## Setup and run
 
 You need **Python 3.11 or newer**, **git** (or download the code as a zip from GitHub) and a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+). Everything else is set up by the launch script.
@@ -182,7 +184,7 @@ static/              browser code
   test.html          runs the browser tests
 server.py            FastAPI backend and SQLite storage
 tests/               backend tests
-images/              screenshot for this README
+images/              screenshots for this README
 run.sh, run.bat      setup and start (macOS / Linux, Windows)
 open_browser.py      opens the browser once the server answers
 ```
