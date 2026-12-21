@@ -13,10 +13,14 @@
     <section id="home">
       <h1>Keyfall</h1>
       <div class="accent-line"></div>
-      <p>Every letter falls in the lane of the finger that types it.<br>
-         Type the letter in the bottom row. Read upward. Don't stop.</p>
+      <p id="rules"></p>
       <p class="muted">Each correct key is worth 4.64 bits. Each wrong key cancels one correct key.<br>
          Go as fast as you can while staying above 95% accuracy.</p>
+      <div class="view-choice">
+        <span class="muted small">Display [V]</span>
+        <label><input type="radio" name="view" value="keyfall"> Keyfall (finger lanes)</label>
+        <label><input type="radio" name="view" value="keystream"> Keystream (single line)</label>
+      </div>
       <div id="legend" class="chips"></div>
       <label class="player">Player name
         <input id="player" maxlength="40" placeholder="player" autocomplete="off">
@@ -37,7 +41,7 @@
     </section>
 
     <section id="setup" hidden>
-      <h2>Practice</h2>
+      <h2 id="setup-title">Practice</h2>
       <div class="settings">
         <label>Alphabet
           <select id="alphabet">
@@ -47,7 +51,7 @@
             <option value="lettersDigits">Letters + digits</option>
           </select>
         </label>
-        <label>Rows ahead
+        <label>Letters ahead
           <input id="rows" type="number" min="0" max="10" value="6">
         </label>
         <label>Run length (s)

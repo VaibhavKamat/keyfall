@@ -1,6 +1,10 @@
 # Keyfall
 
-A keyboard game that maximizes the information a player sends per second (bit rate). Random letters fall in the lane of the finger that types them; the player types them as fast as possible while staying accurate. After 60 seconds the game reports the achieved bit rate.
+A keyboard game that maximizes the information a player sends per second (bit rate). Random letters appear one after another; the player types them as fast as possible while staying accurate. After 60 seconds the game reports the achieved bit rate.
+
+Two displays, same rules and scoring:
+- **Keyfall** (default): each letter falls in the lane of the finger that types it.
+- **Keystream**: one line of letters that moves left with every key press, like a typing test.
 
 ![Keyfall play screen](images/screenshot.png)
 
@@ -77,13 +81,17 @@ Another port: `PORT=9000 ./run.sh`.
 
 ## How to play
 
-1. On the home screen, optionally enter a name (press Enter to leave the box), then press `P` for practice, `S` for the scored 60-second run, or `H` for history.
-2. There are 8 lanes, one per finger (left pinky to right pinky, standard QWERTY touch typing). Each lane shows its finger and keys.
-3. The **current letter** is in the bottom "NOW" row, outlined in yellow. The **next 6 letters** are stacked above it, each in its finger's lane.
-4. Type the current letter (upper or lower case both count). The column drops one row on every key press:
-   - correct: a green ring
-   - wrong: the lane flashes red, and the key actually pressed appears in red in its own lane
-5. Read upward and keep typing. There is no backspace; every press is final.
+1. On the home screen, choose the display (Keyfall or Keystream; `V` switches, and the choice is remembered), optionally enter a name (press Enter to leave the box), then press `P` for practice, `S` for the scored 60-second run, or `H` for history.
+2. Type the current letter, outlined in yellow. Upper or lower case both count. There is no backspace; every press is final, and every press moves on to the next letter, right or wrong.
+
+**Keyfall:**
+- 8 lanes, one per finger (left pinky to right pinky, standard QWERTY touch typing), each labeled with its finger and keys.
+- The current letter is in the bottom "NOW" row; the next 6 are stacked above it, each in its finger's lane. Read upward.
+- Correct: a green ring. Wrong: the lane flashes red, and the key actually pressed appears in red in its own lane.
+
+**Keystream:**
+- One line. The current letter is in the yellow box in the middle; the next 8 wait to its right, in groups of five. Read to the right.
+- Typed letters slide left and stay visible: green if correct, red with the key actually pressed underneath if wrong.
 
 The header shows time, live bit rate and accuracy. Below 90% accuracy a "slow down" warning appears. The results screen shows the final bit rate, N, Sc, Si, the formula with the numbers filled in, and errors by finger. The full keystroke log can be downloaded as JSON.
 
@@ -92,7 +100,8 @@ The header shows time, live bit rate and accuracy. Below 90% accuracy a "slow do
 | Parameter | Scored run | Practice |
 |---|---|---|
 | Alphabet | 26 letters A-Z (N = 26) | 26 letters, 8 home-row keys, digits 0-9, or letters + digits |
-| Rows ahead (read-ahead) | 6 | 0 to 10 |
+| Display | Keyfall (default) or Keystream | Keyfall or Keystream |
+| Letters ahead (read-ahead) | Keyfall 6, Keystream 8 | 0 to 10 |
 | Duration | 60 s | 10 to 300 s |
 | Clock start | First key press | First key press |
 | Esc | Cancels the run (no result) | Ends the run and shows results |
@@ -101,7 +110,8 @@ The header shows time, live bit rate and accuracy. Below 90% accuracy a "slow do
 |---|---|
 | Bit rate display | Updated every 100 ms; shown as `--` during the first second |
 | Slow-down warning | Accuracy below 90%, after at least 10 presses |
-| Upcoming letter fade | 8% per row (every row of a scored run keeps a contrast of 4.3:1 or better) |
+| Upcoming letter fade | 8% per step (every upcoming Keyfall row of a scored run keeps a contrast of 4.3:1 or better) |
+| Keystream typed letters shown | Last 10 |
 | Drop animation | Catches up to the real position in about 60 ms; never lags behind typing |
 | Play screen size | Scales to the window, up to 1.6x on large monitors |
 
@@ -132,7 +142,9 @@ The live bit rate uses the elapsed time so far. Since each wrong key cancels a c
 
 **Finger lanes.** Before a letter can be typed it has to be translated into a finger movement. Keyfall shows that movement directly: the lane is the finger. This shortens the path from target to action, reduces wrong-finger errors, and makes hand alternation (fast) and same-finger repeats (slow) visible ahead of time. It mirrors a principle from BCI decoding: present the target in the form closest to the motor command. The letter is always printed, so the lane is a cue, never the ground truth.
 
-**Read-ahead.** Six upcoming targets are visible, so recognizing the next letter overlaps with typing the current one. This removes per-key reaction time, the main cost in reaction-style tasks. The sequence stays fully i.i.d.; it is only visible earlier.
+**Keystream, the second display.** Reading ahead along one straight line is what typists already do in a typing test, and needs less eye movement than following letters across lanes. Some players will be faster with it, others with the finger lanes, so both are offered with identical rules and scoring, and the History screen shows each player's best score per display. Because reading along a line is easier, a scored Keystream run shows 8 letters ahead instead of 6.
+
+**Read-ahead.** Six (Keyfall) or eight (Keystream) upcoming targets are visible, so recognizing the next letter overlaps with typing the current one. This removes per-key reaction time, the main cost in reaction-style tasks. The sequence stays fully i.i.d.; it is only visible earlier.
 
 **Self-paced.** The column drops one row per key press; nothing falls on a timer. A fixed tempo would either hold fast players back or push slow players into errors.
 
@@ -148,7 +160,9 @@ The live bit rate uses the elapsed time so far. Since each wrong key cancels a c
 
 **Randomness.** Targets come from `crypto.getRandomValues` with rejection sampling, so every letter has probability exactly 1/26, independent of all previous letters. Repeats such as `AA` occur at their natural rate. Lane position is a fixed function of the letter and adds no structure.
 
-**Fixed scored run.** 26 letters, 6 rows ahead, 60 s for everyone; practice mode lets players try other alphabets and read-ahead depths during warm-up.
+**Fixed scored run.** 26 letters and 60 s for everyone, with 6 letters ahead in Keyfall and 8 in Keystream; practice mode lets players try other alphabets and read-ahead depths during warm-up. The display used is saved with every run.
+
+**No layout movement.** Letters move only with CSS transforms, and every Keystream letter has the same box size (the current one is only scaled up), so nothing on the page shifts while typing; measured layout shift during a scored run is 0 in both displays.
 
 **Architecture.** All gameplay runs in the browser (plain HTML, CSS and JavaScript, no build step), so key presses are judged instantly with no network delay. A small FastAPI backend serves the page, verifies and stores runs in SQLite, and provides a History screen (leaderboard of best scored runs, recent runs, averages per alphabet and rows-ahead setting). If the backend is unreachable, the game still plays; only saving and history stop.
 
@@ -159,10 +173,12 @@ static/              browser code
   index.html         screens
   style.css          layout and colors
   engine.js          rules: alphabets, finger lanes, random targets, scoring, keystroke log
-  board.js           lanes, falling letters, animation, feedback
+  board.js           Keyfall display: lanes, falling letters, animation, feedback
+  stream.js          Keystream display: one moving line of letters
   game.js            screens, keyboard, game loop, saving, history
   engine.test.js     engine tests
-  board.test.js      board tests (browser)
+  board.test.js      Keyfall display tests (browser)
+  stream.test.js     Keystream display tests (browser)
   test.html          runs the browser tests
 server.py            FastAPI backend and SQLite storage
 tests/               backend tests

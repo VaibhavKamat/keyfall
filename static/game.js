@@ -1,16 +1,35 @@
 // Wires the screens together: home -> (practice settings) -> play -> results, plus history.
 import { ALPHABETS, LANES, Session, errorsByLane, downloadJSON } from "./engine.js";
 import { Board } from "./board.js";
+import { Stream } from "./stream.js";
 
-// The scored run is always the same, so every player is measured the same way.
-const SCORED = { alphabet: "letters", rowsAhead: 6, durationS: 60 };
+// The two displays. Both use the same rules and scoring; only the drawing differs.
+// scoredAhead: letters shown ahead of the current one in a scored run.
+const VIEWS = {
+  keyfall: {
+    name: "Keyfall",
+    Display: Board,
+    scoredAhead: 6,
+    rules: "Every letter falls in the lane of the finger that types it.<br>Type the letter in the bottom row. Read upward. Don't stop.",
+  },
+  keystream: {
+    name: "Keystream",
+    Display: Stream,
+    scoredAhead: 8,
+    rules: "Type the letter in the yellow box. The line moves on with every key.<br>Read ahead to the right. Don't stop.",
+  },
+};
+
+// The scored run is always the same for a display, so every player is measured the same way.
+const SCORED = { mode: "scored", alphabet: "letters", durationS: 60 };
 const SLOW_DOWN_BELOW = 0.9; // accuracy that triggers the warning
 const SLOW_DOWN_MIN_PRESSES = 10; // no warning from the first one or two presses
 const MAX_ZOOM = 1.6; // largest scale-up of the play screen on big monitors
 
 const $ = (id) => document.getElementById(id);
 
-let settings = null; // { mode, alphabet, rowsAhead, durationS } of the current run
+let view = "keyfall"; // display chosen on the home screen
+let settings = null; // { mode, view, alphabet, rowsAhead, durationS } of the current run
 let session = null;
 let board = null;
 let frame = 0;
@@ -24,9 +43,28 @@ function show(screen) {
   for (const id of ["home", "history", "setup", "play", "done"]) $(id).hidden = id !== screen;
 }
 
+// Choose the display: updates the radio buttons, rules text and legend, and remembers the choice.
+function setView(name) {
+  view = name;
+  localStorage.setItem("keyfall-view", name);
+  for (const radio of document.querySelectorAll('input[name="view"]')) radio.checked = radio.value === name;
+  $("rules").innerHTML = VIEWS[name].rules;
+  $("legend").hidden = name !== "keyfall";
+}
+
+function scoredSettings() {
+  return { ...SCORED, view, rowsAhead: VIEWS[view].scoredAhead };
+}
+
+function showSetup() {
+  $("setup-title").textContent = `Practice - ${VIEWS[view].name}`;
+  show("setup");
+}
+
 function practiceSettings() {
   return {
     mode: "practice",
+    view,
     alphabet: $("alphabet").value,
     rowsAhead: Number($("rows").value),
     durationS: Number($("duration").value),
@@ -36,8 +74,8 @@ function practiceSettings() {
 function startRun(runSettings) {
   settings = runSettings;
   session = new Session(ALPHABETS[settings.alphabet], settings.durationS);
-  board = new Board($("board"), session.alphabet, settings.rowsAhead);
-  $("mode").textContent = settings.mode === "scored" ? "SCORED RUN" : "PRACTICE";
+  board = new VIEWS[settings.view].Display($("board"), session.alphabet, settings.rowsAhead);
+  $("mode").textContent = `${settings.mode === "scored" ? "SCORED RUN" : "PRACTICE"} - ${VIEWS[settings.view].name.toUpperCase()}`;
   $("play-hint").textContent =
     settings.mode === "scored"
       ? "Clock starts on your first key. Esc cancels."
@@ -88,6 +126,7 @@ function finish(nowMs) {
   finalLog = {
     settings: {
       mode: settings.mode,
+      view: settings.view,
       alphabet: settings.alphabet,
       rows_ahead: settings.rowsAhead,
       duration_s: settings.durationS,
@@ -96,7 +135,9 @@ function finish(nowMs) {
   };
   const { n, sc, si, t, b } = finalLog.summary;
   const total = sc + si;
-  $("done-title").textContent = settings.mode === "scored" ? "SCORED RUN - FINAL BIT RATE" : "PRACTICE - BIT RATE";
+  const viewName = VIEWS[settings.view].name.toUpperCase();
+  $("done-title").textContent =
+    settings.mode === "scored" ? `SCORED RUN - ${viewName} - FINAL BIT RATE` : `PRACTICE - ${viewName} - BIT RATE`;
   $("final-b").textContent = `${b.toFixed(1)} bps`;
   $("final-detail").textContent =
     `N = ${n}   Correct (Sc) = ${sc}   Wrong (Si) = ${si}   t = ${t.toFixed(1)} s   ` +
@@ -149,24 +190,26 @@ async function showHistory() {
     const [leaders, runs, stats] = await Promise.all([get("/api/leaderboard"), get("/api/runs"), get("/api/stats")]);
     const pct = (x) => `${(100 * x).toFixed(1)}%`;
     $("history-body").replaceChildren(
-      heading("LEADERBOARD (best scored run per player)"),
+      heading("LEADERBOARD (best scored run per player and display)"),
       table(
-        ["Player", "Bit rate", "Keys/sec", "Accuracy", "Date"],
-        leaders.map((r) => [r.player, `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy), when(r.created_at)]),
+        ["Player", "Display", "Bit rate", "Keys/sec", "Accuracy", "Date"],
+        leaders.map((r) => [
+          r.player, VIEWS[r.view].name, `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy), when(r.created_at),
+        ]),
       ),
       heading("RECENT RUNS"),
       table(
-        ["Player", "Mode", "Alphabet", "Rows", "Bit rate", "Keys/sec", "Accuracy", "Date"],
+        ["Player", "Mode", "Display", "Alphabet", "Ahead", "Bit rate", "Keys/sec", "Accuracy", "Date"],
         runs.map((r) => [
-          r.player, r.mode, ALPHABET_NAMES[r.alphabet], r.rows_ahead,
+          r.player, r.mode, VIEWS[r.view].name, ALPHABET_NAMES[r.alphabet], r.rows_ahead,
           `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy), when(r.created_at),
         ]),
       ),
       heading("AVERAGES PER SETTING"),
       table(
-        ["Alphabet", "Rows", "Runs", "Bit rate", "Keys/sec", "Accuracy"],
+        ["Display", "Alphabet", "Ahead", "Runs", "Bit rate", "Keys/sec", "Accuracy"],
         stats.map((r) => [
-          ALPHABET_NAMES[r.alphabet], r.rows_ahead, r.runs, `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy),
+          VIEWS[r.view].name, ALPHABET_NAMES[r.alphabet], r.rows_ahead, r.runs, `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy),
         ]),
       ),
     );
@@ -241,9 +284,10 @@ window.addEventListener("keydown", (e) => {
       if (e.key === "Enter") $("player").blur(); // finish typing the name; shortcuts work again
       return; // letters typed into the name box are not shortcuts
     }
-    if (key === "p") show("setup");
-    if (key === "s") startRun({ mode: "scored", ...SCORED });
+    if (key === "p") showSetup();
+    if (key === "s") startRun(scoredSettings());
     if (key === "h") showHistory();
+    if (key === "v") setView(view === "keyfall" ? "keystream" : "keyfall");
   } else if (!$("history").hidden) {
     if (e.key === "Escape") goHome();
   } else if (!$("setup").hidden) {
@@ -264,10 +308,14 @@ $("legend").replaceChildren(
 );
 $("player").value = localStorage.getItem("keyfall-player") || "";
 $("player").addEventListener("input", () => localStorage.setItem("keyfall-player", $("player").value));
-$("go-practice").addEventListener("click", () => show("setup"));
+for (const radio of document.querySelectorAll('input[name="view"]')) {
+  radio.addEventListener("change", () => setView(radio.value));
+}
+setView(localStorage.getItem("keyfall-view") === "keystream" ? "keystream" : "keyfall");
+$("go-practice").addEventListener("click", showSetup);
 $("go-history").addEventListener("click", showHistory);
 $("history-home").addEventListener("click", goHome);
-$("go-scored").addEventListener("click", () => startRun({ mode: "scored", ...SCORED }));
+$("go-scored").addEventListener("click", () => startRun(scoredSettings()));
 $("setup-back").addEventListener("click", goHome);
 $("start-practice").addEventListener("click", () => startRun(practiceSettings()));
 $("again").addEventListener("click", () => startRun(settings));

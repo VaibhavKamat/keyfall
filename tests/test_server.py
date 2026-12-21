@@ -16,7 +16,7 @@ def client(tmp_path, monkeypatch):
         yield c
 
 
-def make_run(player="ana", mode="scored", alphabet="letters", correct=10, wrong=2, t=60.0):
+def make_run(player="ana", mode="scored", alphabet="letters", correct=10, wrong=2, t=60.0, view="keyfall"):
     """A run in the same shape the browser sends."""
     events = [{"t_ms": i * 100.0, "target": "a", "pressed": "a", "correct": True} for i in range(correct)]
     events += [{"t_ms": 5000.0 + i * 100, "target": "a", "pressed": "b", "correct": False} for i in range(wrong)]
@@ -24,7 +24,7 @@ def make_run(player="ana", mode="scored", alphabet="letters", correct=10, wrong=
     b = math.log2(n - 1) * max(correct - wrong, 0) / t
     return {
         "player": player,
-        "settings": {"mode": mode, "alphabet": alphabet, "rows_ahead": 6, "duration_s": 60},
+        "settings": {"mode": mode, "view": view, "alphabet": alphabet, "rows_ahead": 6, "duration_s": 60},
         "summary": {"n": n, "sc": correct, "si": wrong, "t": t, "b": b},
         "events": events,
     }
@@ -98,6 +98,7 @@ def test_stats_grouped_by_setting(client):
     [
         lambda r: r["settings"].update(alphabet="greek"),
         lambda r: r["settings"].update(mode="ranked"),
+        lambda r: r["settings"].update(view="spiral"),
         lambda r: r["summary"].update(t=61.0),  # longer than the run
         lambda r: r.update(player=""),
         lambda r: r["events"][0].update(pressed="ab"),
@@ -108,6 +109,42 @@ def test_invalid_runs_are_rejected(client, change):
     change(run)
     assert client.post("/api/runs", json=run).status_code == 422
     assert client.get("/api/runs").json() == []
+
+
+def test_view_is_stored_and_defaults_to_keyfall(client):
+    client.post("/api/runs", json=make_run(view="keystream"))
+    old_style = make_run()
+    del old_style["settings"]["view"]  # a run sent without a view
+    client.post("/api/runs", json=old_style)
+    runs = client.get("/api/runs").json()
+    assert [r["view"] for r in runs] == ["keyfall", "keystream"]  # newest first
+
+
+def test_leaderboard_and_stats_are_per_view(client):
+    client.post("/api/runs", json=make_run(player="ana", view="keyfall", correct=100, wrong=0))
+    client.post("/api/runs", json=make_run(player="ana", view="keystream", correct=200, wrong=0))
+    board = client.get("/api/leaderboard").json()
+    assert [(r["player"], r["view"], r["sc"]) for r in board] == [("ana", "keystream", 200), ("ana", "keyfall", 100)]
+    stats = {(r["view"], r["alphabet"], r["rows_ahead"]): r["runs"] for r in client.get("/api/stats").json()}
+    assert stats == {("keyfall", "letters", 6): 1, ("keystream", "letters", 6): 1}
+
+
+def test_old_database_gets_view_column(tmp_path, monkeypatch):
+    # A database created before the view column existed, with one saved run.
+    db = tmp_path / "old.db"
+    old_schema = server.SCHEMA.replace("    view TEXT NOT NULL DEFAULT 'keyfall',\n", "")
+    assert "view" not in old_schema
+    with server.sqlite3.connect(db) as conn:
+        conn.executescript(old_schema)
+        conn.execute(
+            """INSERT INTO runs (created_at, player, mode, alphabet, rows_ahead, duration_s, n, sc, si, t, b,
+                                 keys_per_s, accuracy, score_match)
+               VALUES ('2026-12-01T00:00:00+00:00', 'old', 'scored', 'letters', 6, 60, 26, 10, 0, 60, 0.77, 0.17, 1, 1)"""
+        )
+    monkeypatch.setattr(server, "DB_PATH", db)
+    with TestClient(server.app) as c:
+        assert c.get("/api/runs").json()[0]["view"] == "keyfall"  # old run kept, marked keyfall
+        assert c.post("/api/runs", json=make_run(view="keystream")).status_code == 200
 
 
 def test_game_page_is_served(client):

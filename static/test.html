@@ -19,8 +19,9 @@
   <script type="module">
     import { runTests } from "./engine.test.js";
     import { runBoardTests } from "./board.test.js";
+    import { runStreamTests } from "./stream.test.js";
 
-    const results = [...runTests(), ...runBoardTests()];
+    const results = [...runTests(), ...runBoardTests(), ...runStreamTests()];
     const list = document.getElementById("results");
     for (const r of results) {
       const li = document.createElement("li");

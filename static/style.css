@@ -164,6 +164,76 @@ button.primary {
   font-weight: bold;
 }
 
+/* display choice on the home screen */
+.view-choice {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.view-choice label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* ---------- keystream display: one line of letters ---------- */
+
+.stream {
+  position: relative;
+  width: 960px;
+  height: 140px;
+  overflow: hidden;
+}
+
+/* Every letter has the same box, so highlighting one never changes the layout (no layout shift).
+   The current letter differs only in border, background and a scale-up, which is not a layout change. */
+.letter {
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  width: 64px;
+  height: 72px;
+  margin-left: -32px;
+  line-height: 66px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 34px;
+  font-weight: bold;
+  text-transform: uppercase;
+  will-change: transform, opacity;
+}
+
+.letter.now {
+  border-color: var(--yellow);
+  background: rgba(255, 255, 255, 0.06);
+  scale: 1.3;
+}
+
+.letter.ok {
+  color: var(--green);
+}
+
+.letter.bad {
+  color: var(--red);
+}
+
+/* the key actually pressed, under a wrong letter */
+.letter .pressed {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  line-height: 1;
+  font-size: 16px;
+}
+
 .player {
   align-items: center;
   margin-top: 8px;
@@ -175,11 +245,6 @@ button.primary {
 }
 
 /* ---------- history screen ---------- */
-
-#history-body {
-  max-height: 70vh;
-  overflow-y: auto;
-}
 
 #history h3 {
   margin: 24px 0 8px;
@@ -213,6 +278,7 @@ th {
   grid-template-columns: 1fr 1fr 1fr 1fr;
   align-items: baseline;
   width: 820px;
+  margin: 0 auto; /* centered even when the Keystream line below is wider */
   color: var(--muted);
 }
 
@@ -245,8 +311,10 @@ footer.hud {
 
 .mode {
   color: var(--blue);
+  font-size: 14px;
   font-weight: bold;
   letter-spacing: 1px;
+  white-space: nowrap; /* "SCORED RUN - KEYSTREAM" stays on one line */
 }
 
 .warning {

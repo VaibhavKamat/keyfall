@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS runs (
     created_at TEXT NOT NULL,
     player TEXT NOT NULL,
     mode TEXT NOT NULL,
+    view TEXT NOT NULL DEFAULT 'keyfall',
     alphabet TEXT NOT NULL,
     rows_ahead INTEGER NOT NULL,
     duration_s REAL NOT NULL,
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS events (
 
 class Settings(BaseModel):
     mode: Literal["practice", "scored"]
+    view: Literal["keyfall", "keystream"] = "keyfall"  # which display was used
     alphabet: Literal["letters", "home", "digits", "lettersDigits"]
     rows_ahead: int = Field(ge=0, le=10)
     duration_s: float = Field(gt=0, le=300)
@@ -107,6 +109,10 @@ def connect():
 async def lifespan(app: FastAPI):
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # Databases created before the Keystream display have no "view" column: add it.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(runs)")}
+        if "view" not in columns:
+            conn.execute("ALTER TABLE runs ADD COLUMN view TEXT NOT NULL DEFAULT 'keyfall'")
     yield
 
 
@@ -136,13 +142,14 @@ def save_run(run: RunIn):
 
     with connect() as conn:
         cur = conn.execute(
-            """INSERT INTO runs (created_at, player, mode, alphabet, rows_ahead, duration_s,
+            """INSERT INTO runs (created_at, player, mode, view, alphabet, rows_ahead, duration_s,
                                  n, sc, si, t, b, keys_per_s, accuracy, score_match)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 run.player,
                 run.settings.mode,
+                run.settings.view,
                 run.settings.alphabet,
                 run.settings.rows_ahead,
                 run.settings.duration_s,
@@ -174,25 +181,25 @@ def list_runs(limit: int = 20):
 
 @app.get("/api/leaderboard")
 def leaderboard():
-    """Best scored run per player, highest first."""
+    """Best scored run per player and display, highest first."""
     # SQLite rule: with MAX() in a GROUP BY, the other plain columns come from the row that had the max.
     with connect() as conn:
         rows = conn.execute(
-            """SELECT player, MAX(b) AS b, sc, si, keys_per_s, accuracy, created_at
+            """SELECT player, view, MAX(b) AS b, sc, si, keys_per_s, accuracy, created_at
                FROM runs WHERE mode = 'scored'
-               GROUP BY player ORDER BY b DESC"""
+               GROUP BY player, view ORDER BY b DESC"""
         ).fetchall()
     return [dict(r) for r in rows]
 
 
 @app.get("/api/stats")
 def stats():
-    """Averages per setting (alphabet and rows ahead), across all runs."""
+    """Averages per setting (display, alphabet and rows ahead), across all runs."""
     with connect() as conn:
         rows = conn.execute(
-            """SELECT alphabet, rows_ahead, COUNT(*) AS runs,
+            """SELECT view, alphabet, rows_ahead, COUNT(*) AS runs,
                       AVG(keys_per_s) AS keys_per_s, AVG(accuracy) AS accuracy, AVG(b) AS b
-               FROM runs GROUP BY alphabet, rows_ahead ORDER BY alphabet, rows_ahead"""
+               FROM runs GROUP BY view, alphabet, rows_ahead ORDER BY view, alphabet, rows_ahead"""
         ).fetchall()
     return [dict(r) for r in rows]
 
