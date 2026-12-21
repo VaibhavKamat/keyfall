@@ -1,25 +1,35 @@
 @echo off
 setlocal
-rem Set up and start Keyfall on Windows: Python virtual environment, packages, server, browser.
+rem Set up and start Keyfall on Windows: Python (if needed), virtual environment, packages, server, browser.
 rem Usage: run.bat          (set PORT=9000 first to use another port)
 cd /d "%~dp0"
 if not defined PORT set "PORT=8000"
 
-rem 1. Find Python 3.11 or newer: the "py" launcher (python.org installer) or "python" on PATH.
+rem 1. Python 3.11 or newer: the "py" launcher or "python" on PATH if new enough, otherwise Python 3.13
+rem    installed into .uv\ in this folder with uv (no admin rights, nothing changed outside this folder).
 set "PY="
-where py >nul 2>nul && set "PY=py -3"
-if not defined PY (
-  where python >nul 2>nul && set "PY=python"
-)
-if not defined PY (
-  echo Python 3.11 or newer is required. Install it from https://www.python.org/downloads/ and run run.bat again.
-  exit /b 1
-)
-%PY% -c "import sys; sys.exit(sys.version_info < (3, 11))" || (
-  echo Python 3.11 or newer is required. Install it from https://www.python.org/downloads/ and run run.bat again.
-  exit /b 1
-)
+py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul && set "PY=py -3"
+if not defined PY python -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul && set "PY=python"
+if not defined PY for /d %%d in (.uv\python\cpython-3.13*) do set "PY="%CD%\%%d\python.exe""
+if defined PY goto venv
 
+echo Python 3.11 or newer not found. Installing Python 3.13 into .uv\ (first run only) ...
+set "UV_CACHE_DIR=%CD%\.uv\cache"
+set "UV=%CD%\.uv\uv.exe"
+where uv >nul 2>nul && set "UV=uv"
+if "%UV%"=="uv" goto have_uv
+if exist "%UV%" goto have_uv
+if not exist .uv mkdir .uv
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:UV_UNMANAGED_INSTALL='%CD%\.uv'; irm https://astral.sh/uv/install.ps1 | iex" > .uv\install.log 2>&1 || (
+  type .uv\install.log
+  echo Could not install uv. Check the internet connection and run run.bat again.
+  exit /b 1
+)
+:have_uv
+"%UV%" python install 3.13 --install-dir .uv\python --no-bin || exit /b 1
+for /d %%d in (.uv\python\cpython-3.13*) do set "PY="%CD%\%%d\python.exe""
+
+:venv
 rem 2. Virtual environment in .venv, so packages never touch the system Python.
 if not exist .venv\Scripts\python.exe (
   echo Creating virtual environment in .venv ...

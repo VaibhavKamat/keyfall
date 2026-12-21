@@ -12,60 +12,58 @@ Two displays, same rules and scoring:
 
 ## Setup and run
 
-You need **Python 3.11 or newer**, **git** (or download the code as a zip from GitHub) and a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+). Everything else is set up by the launch script.
+You need **git** (or download the code as a zip from GitHub), a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+) and an internet connection for the first run. Everything else, Python included, is set up by the launch script; no admin rights are needed.
 
 The launch script (`run.bat` on Windows, `run.sh` on macOS and Linux) does the following:
-1. Finds Python and checks it is 3.11 or newer. It does not install Python itself.
+1. Uses the installed Python if it is 3.11 or newer. Otherwise it downloads [uv](https://docs.astral.sh/uv/) and uses it to install Python 3.13 into `.uv` inside the project folder (first run only, about 40 MB). Nothing outside the project folder is changed, and the installed Python is not added to the PATH.
 2. Creates a virtual environment in `.venv` inside the project folder (first run only).
 3. Installs the pinned packages from `requirements.txt` into `.venv` (downloads only on the first run, so the first run needs internet).
 4. Starts the server on `http://localhost:8000` (it creates the database `keyfall.db` on first start).
 5. Opens the game in the default browser as soon as the server answers.
 
-Stop the server with Ctrl+C. Later runs skip the setup and start in a few seconds.
+Stop the server with Ctrl+C. Later runs skip the setup and start in a few seconds. To remove everything, delete the project folder.
 
 ### Windows
 
-1. Install Python 3.11 or newer from https://www.python.org/downloads/. The default options are fine; the installer adds the `py` launcher, which `run.bat` uses (ticking "Add python.exe to PATH" is optional).
-2. Get the code:
+1. Get the code:
    ```
    git clone https://github.com/VaibhavKamat/keyfall.git
    cd keyfall
    ```
-3. Start the game: double-click `run.bat` in File Explorer, or run it from a terminal:
+2. Start the game: double-click `run.bat` in File Explorer, or run it from a terminal:
    ```
    run.bat          (Command Prompt)
    .\run.bat        (PowerShell)
    ```
-4. To stop, press Ctrl+C and answer `Y` to "Terminate batch job (Y/N)?".
+3. To stop, press Ctrl+C and answer `Y` to "Terminate batch job (Y/N)?".
 
 Another port: `set PORT=9000` then `run.bat` (Command Prompt), or `$env:PORT=9000; .\run.bat` (PowerShell).
 
 ### macOS
 
-1. Install Python 3.11 or newer, either from https://www.python.org/downloads/ or with Homebrew: `brew install python`. (The `python3` that comes with Apple's developer tools is usually 3.9, which is too old; the script will say so.)
-2. Get the code and start the game in Terminal:
+1. Get the code and start the game in Terminal:
    ```
    git clone https://github.com/VaibhavKamat/keyfall.git
    cd keyfall
    ./run.sh
    ```
-3. To stop, press Ctrl+C.
+2. To stop, press Ctrl+C.
+
+The `python3` that comes with Apple's developer tools is usually 3.9, which is too old; the script then installs its own Python 3.13.
 
 Another port: `PORT=9000 ./run.sh`.
 
 ### Linux
 
-1. Install Python 3.11 or newer with the `venv` module:
-   - Ubuntu / Debian: `sudo apt install python3 python3-venv`
-   - Fedora: `sudo dnf install python3`
-   - Arch: `sudo pacman -S python`
-2. Get the code and start the game:
+1. Get the code and start the game:
    ```
    git clone https://github.com/VaibhavKamat/keyfall.git
    cd keyfall
    ./run.sh
    ```
-3. To stop, press Ctrl+C.
+2. To stop, press Ctrl+C.
+
+If no Python 3.11 or newer is installed, the script needs `curl` or `wget` to install one (most distributions include at least one).
 
 Another port: `PORT=9000 ./run.sh`.
 
@@ -73,7 +71,8 @@ Another port: `PORT=9000 ./run.sh`.
 
 | Message or problem | Fix |
 |---|---|
-| "Python 3.11 or newer is required" | Install a newer Python (see your system above), then run the script again |
+| "Could not install uv" | The first run downloads uv and Python: check the internet connection or proxy, then run the script again. Or install Python 3.11 or newer yourself (https://www.python.org/downloads/) |
+| "Installing Python needs curl or wget" (Linux) | Install one, e.g. `sudo apt install curl`, or install Python 3.11 or newer, then run the script again |
 | "Could not create the virtual environment" (Debian / Ubuntu) | `sudo apt install python3-venv`, then run the script again |
 | Package install fails on the first run | The first run downloads packages from PyPI: check the internet connection or proxy, then run the script again |
 | "address already in use" | Another program uses port 8000: start with another port (see your system above) |
