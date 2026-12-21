@@ -14,7 +14,7 @@ For a high score, Keystream with letters only (digits not included) is usually b
 
 ## Setup and run
 
-You need the `keyfall` zip file, a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+) and an internet connection for the first run. Everything else, Python included, is set up by the launch script; no admin rights are needed.
+You need the `keystream` zip file, a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+) and an internet connection for the first run. Everything else, Python included, is set up by the launch script; no admin rights are needed.
 
 Having **Python 3.11 or newer** already installed is recommended (https://www.python.org/downloads/): the script then uses it and skips the Python download.
 
@@ -29,10 +29,10 @@ Stop the server with Ctrl+C. Later runs skip the setup and start in a few second
 
 ### Windows
 
-1. Unzip the file: right-click it, choose "Extract All", then open the `keyfall` folder.
+1. Unzip the file: right-click it, choose "Extract All", then open the `keystream` folder.
 2. Start the game: double-click `run.bat` in File Explorer, or run it from a terminal:
    ```
-   cd keyfall
+   cd keystream
    run.bat          (Command Prompt)
    .\run.bat        (PowerShell)
    ```
@@ -44,8 +44,8 @@ Another port: `set PORT=9000` then `run.bat` (Command Prompt), or `$env:PORT=900
 
 1. Unzip the file and start the game in Terminal:
    ```
-   unzip keyfall.zip
-   cd keyfall
+   unzip keystream.zip
+   cd keystream
    ./run.sh
    ```
 2. To stop, press Ctrl+C.
@@ -58,8 +58,8 @@ Another port: `PORT=9000 ./run.sh`.
 
 1. Unzip the file and start the game:
    ```
-   unzip keyfall.zip
-   cd keyfall
+   unzip keystream.zip
+   cd keystream
    ./run.sh
    ```
 2. To stop, press Ctrl+C.
