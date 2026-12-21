@@ -14,6 +14,8 @@ Two displays, same rules and scoring:
 
 You need **git** (or download the code as a zip from GitHub), a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+) and an internet connection for the first run. Everything else, Python included, is set up by the launch script; no admin rights are needed.
 
+Having **Python 3.11 or newer** already installed is recommended (https://www.python.org/downloads/): the script then uses it and skips the Python download.
+
 The launch script (`run.bat` on Windows, `run.sh` on macOS and Linux) does the following:
 1. Uses the installed Python if it is 3.11 or newer. Otherwise it downloads [uv](https://docs.astral.sh/uv/) and uses it to install Python 3.13 into `.uv` inside the project folder (first run only, about 40 MB). Nothing outside the project folder is changed, and the installed Python is not added to the PATH.
 2. Creates a virtual environment in `.venv` inside the project folder (first run only).
