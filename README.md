@@ -12,7 +12,7 @@ Two displays, same rules and scoring:
 
 ## Setup and run
 
-You need **git** (or download the code as a zip from GitHub), a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+) and an internet connection for the first run. Everything else, Python included, is set up by the launch script; no admin rights are needed.
+You need the `keyfall` zip file, a current browser (Chrome, Edge, Safari 16.2+ or Firefox 126+) and an internet connection for the first run. Everything else, Python included, is set up by the launch script; no admin rights are needed.
 
 Having **Python 3.11 or newer** already installed is recommended (https://www.python.org/downloads/): the script then uses it and skips the Python download.
 
@@ -27,13 +27,10 @@ Stop the server with Ctrl+C. Later runs skip the setup and start in a few second
 
 ### Windows
 
-1. Get the code:
-   ```
-   git clone https://github.com/VaibhavKamat/keyfall.git
-   cd keyfall
-   ```
+1. Unzip the file: right-click it, choose "Extract All", then open the `keyfall` folder.
 2. Start the game: double-click `run.bat` in File Explorer, or run it from a terminal:
    ```
+   cd keyfall
    run.bat          (Command Prompt)
    .\run.bat        (PowerShell)
    ```
@@ -43,9 +40,9 @@ Another port: `set PORT=9000` then `run.bat` (Command Prompt), or `$env:PORT=900
 
 ### macOS
 
-1. Get the code and start the game in Terminal:
+1. Unzip the file and start the game in Terminal:
    ```
-   git clone https://github.com/VaibhavKamat/keyfall.git
+   unzip keyfall.zip
    cd keyfall
    ./run.sh
    ```
@@ -57,9 +54,9 @@ Another port: `PORT=9000 ./run.sh`.
 
 ### Linux
 
-1. Get the code and start the game:
+1. Unzip the file and start the game:
    ```
-   git clone https://github.com/VaibhavKamat/keyfall.git
+   unzip keyfall.zip
    cd keyfall
    ./run.sh
    ```
