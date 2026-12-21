@@ -14,12 +14,15 @@
       <h1>Keyfall</h1>
       <div class="accent-line"></div>
       <p id="rules"></p>
-      <p class="muted">Each correct key is worth 4.64 bits. Each wrong key cancels one correct key.<br>
+      <p class="muted">Each correct key is worth <span id="bits">4.64</span> bits. Each wrong key cancels one correct key.<br>
          Go as fast as you can while staying above 95% accuracy.</p>
       <div class="view-choice">
         <span class="muted small">Display [V]</span>
         <label><input type="radio" name="view" value="keystream"> Keystream (single line)</label>
         <label><input type="radio" name="view" value="keyfall"> Keyfall (finger lanes)</label>
+      </div>
+      <div class="view-choice">
+        <label><input type="checkbox" id="digits"> Include digits 0-9 in the scored run [D]</label>
       </div>
       <div id="legend" class="chips"></div>
       <label class="player">Player name

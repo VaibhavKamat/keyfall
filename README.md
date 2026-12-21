@@ -81,7 +81,7 @@ Another port: `PORT=9000 ./run.sh`.
 
 ## How to play
 
-1. On the home screen, choose the display (Keystream or Keyfall; `V` switches, and the choice is remembered), optionally enter a name (press Enter to leave the box), then press `P` for practice, `S` for the scored 60-second run, or `H` for history.
+1. On the home screen, choose the display (Keystream or Keyfall; `V` switches) and whether the scored run includes digits 0-9 (`D` switches; both choices are remembered), optionally enter a name (press Enter to leave the box), then press `P` for practice, `S` for the scored 60-second run, or `H` for history.
 2. Type the current letter, outlined in yellow. Upper or lower case both count. There is no backspace; every press is final, and every press moves on to the next letter, right or wrong.
 
 **Keystream:**
@@ -99,7 +99,7 @@ The header shows time, live bit rate and accuracy. Below 90% accuracy a "slow do
 
 | Parameter | Scored run | Practice |
 |---|---|---|
-| Alphabet | 26 letters A-Z (N = 26) | 26 letters, 8 home-row keys, digits 0-9, or letters + digits |
+| Alphabet | 26 letters A-Z (N = 26), or letters + digits 0-9 (N = 36) if chosen | 26 letters, 8 home-row keys, digits 0-9, or letters + digits |
 | Display | Keystream (default) or Keyfall | Keystream or Keyfall |
 | Letters ahead (read-ahead) | Keyfall 6, Keystream 8 | 0 to 10 |
 | Duration | 60 s | 10 to 300 s |
@@ -121,7 +121,7 @@ The header shows time, live bit rate and accuracy. Below 90% accuracy a "slow do
 B = log2(N - 1) x max(Sc - Si, 0) / t      (bits per second)
 ```
 
-- **N:** alphabet size (26). Each correct key is worth log2(25) = 4.64 bits.
+- **N:** alphabet size: 26 for letters, 36 for letters + digits. Each correct key is worth log2(25) = 4.64 bits, or log2(35) = 5.13 bits with digits.
 - **Sc / Si:** correct and incorrect key presses. Every press of a key in the alphabet counts as exactly one of them. Other keys and held-key auto-repeat are ignored.
 - **t:** seconds since the first key press; 60 for the final score. Presses at or after 60.0 s are ignored.
 
@@ -133,7 +133,7 @@ The live bit rate uses the elapsed time so far. Since each wrong key cancels a c
 
 **Alphabet: 26 letters.** Bit rate is bits per selection times selections per second. Bits grow only logarithmically with N, while the time to find and hit a target grows quickly, so the best alphabet is the largest one players can hit without aiming or searching: the letters touch typists have practiced for years. Alternatives considered:
 - Digits (N = 10): 3.17 bits per key, and top-row digits are slower than letters.
-- Letters + digits (N = 36): about 10% more bits per key, but digits are slower and some glyphs are easy to confuse (0/O, 1/L).
+- Letters + digits (N = 36): about 10% more bits per key, but digits are slower and some glyphs are easy to confuse (0/O, 1/L). Still offered as an option for the scored run, for players who are fast on the number row.
 - Picture grids or mouse targets: visual search and pointing take about a second per selection.
 - Speech: slower than typing, and recognition errors make ground truth ambiguous.
 - Words or word-like strings: predictable letters carry fewer real bits than the formula credits, and break the i.i.d. requirement.
@@ -160,11 +160,11 @@ The live bit rate uses the elapsed time so far. Since each wrong key cancels a c
 
 **Randomness.** Targets come from `crypto.getRandomValues` with rejection sampling, so every letter has probability exactly 1/26, independent of all previous letters. Repeats such as `AA` occur at their natural rate. Lane position is a fixed function of the letter and adds no structure.
 
-**Fixed scored run.** 26 letters and 60 s for everyone, with 6 letters ahead in Keyfall and 8 in Keystream; practice mode lets players try other alphabets and read-ahead depths during warm-up. The display used is saved with every run.
+**Fixed scored run.** 60 s for everyone, 26 letters (or letters + digits, if the player ticks the option), with 6 letters ahead in Keyfall and 8 in Keystream; practice mode lets players try other alphabets and read-ahead depths during warm-up. The display and alphabet are saved with every run, and the leaderboard ranks each display and alphabet separately, so letter-only and letters + digits scores are never compared directly.
 
 **No layout movement.** Letters move only with CSS transforms, and every Keystream letter has the same box size (the current one is only scaled up), so nothing on the page shifts while typing; measured layout shift during a scored run is 0 in both displays.
 
-**Architecture.** All gameplay runs in the browser (plain HTML, CSS and JavaScript, no build step), so key presses are judged instantly with no network delay. A small FastAPI backend serves the page, verifies and stores runs in SQLite, and provides a History screen (leaderboard of best scored runs, recent runs, averages per alphabet and rows-ahead setting). If the backend is unreachable, the game still plays; only saving and history stop.
+**Architecture.** All gameplay runs in the browser (plain HTML, CSS and JavaScript, no build step), so key presses are judged instantly with no network delay. A small FastAPI backend serves the page, verifies and stores runs in SQLite, and provides a History screen (leaderboard of best scored runs per display and alphabet, recent runs, averages per alphabet and rows-ahead setting). If the backend is unreachable, the game still plays; only saving and history stop.
 
 ## Project layout
 

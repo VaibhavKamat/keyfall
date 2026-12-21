@@ -181,13 +181,13 @@ def list_runs(limit: int = 20):
 
 @app.get("/api/leaderboard")
 def leaderboard():
-    """Best scored run per player and display, highest first."""
+    """Best scored run per player, display and alphabet, highest first."""
     # SQLite rule: with MAX() in a GROUP BY, the other plain columns come from the row that had the max.
     with connect() as conn:
         rows = conn.execute(
-            """SELECT player, view, MAX(b) AS b, sc, si, keys_per_s, accuracy, created_at
+            """SELECT player, view, alphabet, MAX(b) AS b, sc, si, keys_per_s, accuracy, created_at
                FROM runs WHERE mode = 'scored'
-               GROUP BY player, view ORDER BY b DESC"""
+               GROUP BY player, view, alphabet ORDER BY b DESC"""
         ).fetchall()
     return [dict(r) for r in rows]
 

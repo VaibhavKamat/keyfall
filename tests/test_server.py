@@ -129,6 +129,14 @@ def test_leaderboard_and_stats_are_per_view(client):
     assert stats == {("keyfall", "letters", 6): 1, ("keystream", "letters", 6): 1}
 
 
+def test_leaderboard_is_per_alphabet(client):
+    client.post("/api/runs", json=make_run(player="ana", alphabet="letters", correct=100, wrong=0))
+    client.post("/api/runs", json=make_run(player="ana", alphabet="letters", correct=120, wrong=0))
+    client.post("/api/runs", json=make_run(player="ana", alphabet="lettersDigits", correct=90, wrong=0))
+    board = client.get("/api/leaderboard").json()
+    assert [(r["alphabet"], r["sc"]) for r in board] == [("letters", 120), ("lettersDigits", 90)]
+
+
 def test_old_database_gets_view_column(tmp_path, monkeypatch):
     # A database created before the view column existed, with one saved run.
     db = tmp_path / "old.db"

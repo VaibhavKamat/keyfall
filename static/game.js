@@ -20,8 +20,8 @@ const VIEWS = {
   },
 };
 
-// The scored run is always the same for a display, so every player is measured the same way.
-const SCORED = { mode: "scored", alphabet: "letters", durationS: 60 };
+// The scored run is the same for every player with the same display and alphabet choice.
+const SCORED = { mode: "scored", durationS: 60 };
 const SLOW_DOWN_BELOW = 0.9; // accuracy that triggers the warning
 const SLOW_DOWN_MIN_PRESSES = 10; // no warning from the first one or two presses
 const MAX_ZOOM = 1.6; // largest scale-up of the play screen on big monitors
@@ -29,6 +29,7 @@ const MAX_ZOOM = 1.6; // largest scale-up of the play screen on big monitors
 const $ = (id) => document.getElementById(id);
 
 let view = "keyfall"; // display chosen on the home screen
+let digits = false; // scored run with letters + digits instead of letters only
 let settings = null; // { mode, view, alphabet, rowsAhead, durationS } of the current run
 let session = null;
 let board = null;
@@ -52,8 +53,22 @@ function setView(name) {
   $("legend").hidden = name !== "keyfall";
 }
 
+// Include digits in the scored run or not: updates the checkbox, bits per key and legend, and remembers the choice.
+function setDigits(on) {
+  digits = on;
+  localStorage.setItem("keyfall-digits", on ? "1" : "0");
+  $("digits").checked = on;
+  const alphabet = ALPHABETS[scoredAlphabet()];
+  $("bits").textContent = Math.log2(alphabet.length - 1).toFixed(2);
+  $("legend").replaceChildren(...LANES.map((lane) => chip(lane, [...lane.keys].filter((k) => alphabet.includes(k)).join(""))));
+}
+
+function scoredAlphabet() {
+  return digits ? "lettersDigits" : "letters";
+}
+
 function scoredSettings() {
-  return { ...SCORED, view, rowsAhead: VIEWS[view].scoredAhead };
+  return { ...SCORED, view, alphabet: scoredAlphabet(), rowsAhead: VIEWS[view].scoredAhead };
 }
 
 function showSetup() {
@@ -190,11 +205,12 @@ async function showHistory() {
     const [leaders, runs, stats] = await Promise.all([get("/api/leaderboard"), get("/api/runs"), get("/api/stats")]);
     const pct = (x) => `${(100 * x).toFixed(1)}%`;
     $("history-body").replaceChildren(
-      heading("LEADERBOARD (best scored run per player and display)"),
+      heading("LEADERBOARD (best scored run per player, display and alphabet)"),
       table(
-        ["Player", "Display", "Bit rate", "Keys/sec", "Accuracy", "Date"],
+        ["Player", "Display", "Alphabet", "Bit rate", "Keys/sec", "Accuracy", "Date"],
         leaders.map((r) => [
-          r.player, VIEWS[r.view].name, `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy), when(r.created_at),
+          r.player, VIEWS[r.view].name, ALPHABET_NAMES[r.alphabet], `${r.b.toFixed(1)} bps`, r.keys_per_s.toFixed(2), pct(r.accuracy),
+          when(r.created_at),
         ]),
       ),
       heading("RECENT RUNS"),
@@ -288,6 +304,7 @@ window.addEventListener("keydown", (e) => {
     if (key === "s") startRun(scoredSettings());
     if (key === "h") showHistory();
     if (key === "v") setView(view === "keyfall" ? "keystream" : "keyfall");
+    if (key === "d") setDigits(!digits);
   } else if (!$("history").hidden) {
     if (e.key === "Escape") goHome();
   } else if (!$("setup").hidden) {
@@ -303,15 +320,14 @@ window.addEventListener("resize", () => {
   if (!$("play").hidden) fitPlay();
 });
 
-$("legend").replaceChildren(
-  ...LANES.map((lane) => chip(lane, [...lane.keys].filter((k) => ALPHABETS.letters.includes(k)).join(""))),
-);
 $("player").value = localStorage.getItem("keyfall-player") || "";
 $("player").addEventListener("input", () => localStorage.setItem("keyfall-player", $("player").value));
 for (const radio of document.querySelectorAll('input[name="view"]')) {
   radio.addEventListener("change", () => setView(radio.value));
 }
 setView(localStorage.getItem("keyfall-view") === "keyfall" ? "keyfall" : "keystream");
+$("digits").addEventListener("change", () => setDigits($("digits").checked));
+setDigits(localStorage.getItem("keyfall-digits") === "1");
 $("go-practice").addEventListener("click", showSetup);
 $("go-history").addEventListener("click", showHistory);
 $("history-home").addEventListener("click", goHome);
