@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up and start Keyfall on macOS / Linux: Python (if needed), virtual environment, packages, server, browser.
+# Set up and start Keystream on macOS / Linux: Python (if needed), virtual environment, packages, server, browser.
 # Usage: ./run.sh            (PORT=9000 ./run.sh to use another port)
 set -eo pipefail
 cd "$(dirname "$0")"
@@ -53,5 +53,5 @@ echo "Checking packages ..."
 .venv/bin/python open_browser.py "$URL" &
 
 # 5. Start the server (the database file keyfall.db is created on first start).
-echo "Keyfall running at $URL (Ctrl+C to stop)"
+echo "Keystream running at $URL (Ctrl+C to stop)"
 exec .venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port "$PORT"

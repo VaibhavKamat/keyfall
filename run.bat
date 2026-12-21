@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Set up and start Keyfall on Windows: Python (if needed), virtual environment, packages, server, browser.
+rem Set up and start Keystream on Windows: Python (if needed), virtual environment, packages, server, browser.
 rem Usage: run.bat          (set PORT=9000 first to use another port)
 cd /d "%~dp0"
 if not defined PORT set "PORT=8000"
@@ -48,5 +48,5 @@ rem 4. Open the browser as soon as the server answers (in the background, same w
 start "" /b .venv\Scripts\python open_browser.py http://localhost:%PORT%
 
 rem 5. Start the server (the database file keyfall.db is created on first start).
-echo Keyfall running at http://localhost:%PORT% (Ctrl+C to stop)
+echo Keystream running at http://localhost:%PORT% (Ctrl+C to stop)
 .venv\Scripts\python -m uvicorn server:app --host 127.0.0.1 --port %PORT%

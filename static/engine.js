@@ -1,4 +1,4 @@
-// Keyfall core engine: alphabets, finger lanes, random targets, scoring, keystroke log.
+// Keystream core engine: alphabets, finger lanes, random targets, scoring, keystroke log.
 // No screen drawing here; board.js and game.js use these exports.
 
 export const ALPHABETS = {

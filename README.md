@@ -1,10 +1,12 @@
-# Keyfall
+# Keystream
 
 A keyboard game that maximizes the information a player sends per second (bit rate). Random letters appear one after another; the player types them as fast as possible while staying accurate. After 60 seconds the game reports the achieved bit rate.
 
 Two displays, same rules and scoring:
 - **Keystream** (default): one line of letters that moves left with every key press, like a typing test.
-- **Keyfall**: each letter falls in the lane of the finger that types it.
+- **Keyfall**: each letter falls in the lane of the finger that types it. It mainly gives an idea of where each letter is on the keyboard and which finger types it.
+
+For a high score, Keystream with letters only (digits not included) is usually best: it gave the highest scores in testing.
 
 ![Keystream play screen](images/keystream.png)
 

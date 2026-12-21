@@ -337,5 +337,5 @@ $("start-practice").addEventListener("click", () => startRun(practiceSettings())
 $("again").addEventListener("click", () => startRun(settings));
 $("done-home").addEventListener("click", goHome);
 $("download").addEventListener("click", () => {
-  downloadJSON(finalLog, `keyfall-${finalLog.settings.mode}-${new Date().toISOString().slice(0, 19).replaceAll(":", "-")}.json`);
+  downloadJSON(finalLog, `keystream-${finalLog.settings.mode}-${new Date().toISOString().slice(0, 19).replaceAll(":", "-")}.json`);
 });

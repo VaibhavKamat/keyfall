@@ -158,5 +158,5 @@ def test_old_database_gets_view_column(tmp_path, monkeypatch):
 def test_game_page_is_served(client):
     res = client.get("/")
     assert res.status_code == 200
-    assert "<title>Keyfall</title>" in res.text
+    assert "<title>Keystream</title>" in res.text
     assert client.get("/engine.js").status_code == 200

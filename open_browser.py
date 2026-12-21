@@ -1,4 +1,4 @@
-"""Wait until the Keyfall server answers, then open it in the default browser.
+"""Wait until the Keystream server answers, then open it in the default browser.
 
 Used by run.sh and run.bat. Standard library only, so it works on macOS, Linux and Windows.
 """

@@ -1,4 +1,4 @@
-"""Keyfall backend: serves the game from static/ and saves runs to SQLite."""
+"""Keystream backend: serves the game from static/ and saves runs to SQLite."""
 
 import math
 import sqlite3
@@ -116,7 +116,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Keyfall", lifespan=lifespan)
+app = FastAPI(title="Keystream", lifespan=lifespan)
 
 
 def bit_rate(n: int, sc: int, si: int, t: float) -> float:
