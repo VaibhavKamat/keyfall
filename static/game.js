@@ -311,7 +311,7 @@ $("player").addEventListener("input", () => localStorage.setItem("keyfall-player
 for (const radio of document.querySelectorAll('input[name="view"]')) {
   radio.addEventListener("change", () => setView(radio.value));
 }
-setView(localStorage.getItem("keyfall-view") === "keystream" ? "keystream" : "keyfall");
+setView(localStorage.getItem("keyfall-view") === "keyfall" ? "keyfall" : "keystream");
 $("go-practice").addEventListener("click", showSetup);
 $("go-history").addEventListener("click", showHistory);
 $("history-home").addEventListener("click", goHome);
